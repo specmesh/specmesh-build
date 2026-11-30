@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.admin.Admin;
+import org.apache.kafka.clients.admin.AlterConfigsResult;
 import org.apache.kafka.clients.admin.CreatePartitionsResult;
 import org.apache.kafka.clients.admin.DescribeTopicsResult;
 import org.apache.kafka.clients.admin.TopicDescription;
@@ -48,6 +49,7 @@ class TopicMutatorsTest {
     @Mock Admin client;
     @Mock KafkaFuture<TopicDescription> descriptionFuture;
     @Mock KafkaFuture<Void> createPartitionsFuture;
+    @Mock KafkaFuture<Void> alterConfigsFuture;
 
     @Test
     void shouldWriteUpdatesForRetentionChange() throws Exception {
@@ -63,6 +65,12 @@ class TopicMutatorsTest {
         when(describeResult.topicNameValues()).thenReturn(Map.of("test", descriptionFuture));
 
         when(client.describeTopics(List.of("test"))).thenReturn(describeResult);
+
+        final var alterConfigsResult = mock(AlterConfigsResult.class);
+        when(alterConfigsResult.all()).thenReturn(alterConfigsFuture);
+        when(alterConfigsFuture.get(Provisioner.REQUEST_TIMEOUT, TimeUnit.SECONDS))
+                .thenReturn(null);
+        when(client.incrementalAlterConfigs(any(), any())).thenReturn(alterConfigsResult);
 
         // test
         final var updates =
@@ -102,6 +110,12 @@ class TopicMutatorsTest {
         when(createPartitionsFuture.get(Provisioner.REQUEST_TIMEOUT, TimeUnit.SECONDS))
                 .thenReturn(null);
         when(client.createPartitions(any(), any())).thenReturn(createPartitionsResult);
+
+        final var alterConfigsResult = mock(AlterConfigsResult.class);
+        when(alterConfigsResult.all()).thenReturn(alterConfigsFuture);
+        when(alterConfigsFuture.get(Provisioner.REQUEST_TIMEOUT, TimeUnit.SECONDS))
+                .thenReturn(null);
+        when(client.incrementalAlterConfigs(any(), any())).thenReturn(alterConfigsResult);
 
         // test
         final var updates =

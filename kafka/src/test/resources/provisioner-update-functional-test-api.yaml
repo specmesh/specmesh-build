@@ -27,6 +27,7 @@ channels:
         configs:
           cleanup.policy: delete
           retention.ms: 999000
+          max.compaction.lag.ms: 86400000
 
     publish:
       summary: Inform about signup

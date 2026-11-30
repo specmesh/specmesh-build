@@ -152,14 +152,19 @@ public class TopicMutators {
                                                         new ConfigEntry(
                                                                 entry.getKey(), entry.getValue()),
                                                         AlterConfigOp.OpType.SET))
-                                .collect(Collectors.toList());
+                                .toList();
 
                 final Map<ConfigResource, Collection<AlterConfigOp>> configs =
                         Map.of(
                                 new ConfigResource(ConfigResource.Type.TOPIC, topic.name()),
                                 alterConfigOps);
-                adminClient.incrementalAlterConfigs(
-                        configs, new AlterConfigsOptions().timeoutMs(Provisioner.REQUEST_TIMEOUT));
+                adminClient
+                        .incrementalAlterConfigs(
+                                configs,
+                                new AlterConfigsOptions()
+                                        .timeoutMs(Provisioner.REQUEST_TIMEOUT * 1000))
+                        .all()
+                        .get(Provisioner.REQUEST_TIMEOUT, TimeUnit.SECONDS);
                 topic.messages(
                         topic.messages()
                                 + "\nUpdated config: "
