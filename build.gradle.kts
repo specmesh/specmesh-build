@@ -60,7 +60,7 @@ allprojects {
             add("implementation", "org.apache.httpcomponents.core5:httpcore5:5.4.4") {
                 because("Fix CVE-2026-54399")
             }
-            add("implementation", "org.apache.httpcomponents.core5:httpcore5-h2:5.4.4") {
+            add("implementation", "org.apache.httpcomponents.core5:httpcore5-h2:5.5") {
                 because("Keep HttpCore modules aligned above the security fix")
             }
             add("checkstyle", "commons-beanutils:commons-beanutils:1.11.0") {
@@ -75,7 +75,7 @@ allprojects {
             add("checkstyle", "org.apache.httpcomponents.core5:httpcore5:5.4.4") {
                 because("Fix CVE-2026-54399 in the Checkstyle toolchain")
             }
-            add("checkstyle", "org.apache.httpcomponents.core5:httpcore5-h2:5.4.4") {
+            add("checkstyle", "org.apache.httpcomponents.core5:httpcore5-h2:5.5") {
                 because("Keep Checkstyle's HttpCore modules above the security fix")
             }
         }
