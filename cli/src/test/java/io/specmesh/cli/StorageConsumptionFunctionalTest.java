@@ -174,7 +174,6 @@ class StorageConsumptionFunctionalTest {
         }
     }
 
-    @SuppressFBWarnings("NN_NAKED_NOTIFY")
     private void shouldDoConsumptionForStreams(final SmAdminClient client) {
         final Object lock = new Object();
         final AtomicInteger processedCount = new AtomicInteger();

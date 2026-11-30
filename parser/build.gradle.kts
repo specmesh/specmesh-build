@@ -18,10 +18,10 @@ plugins {
     `java-library`
 }
 
-val spotBugsVersion : String by extra
-val jacksonVersion : String by extra
-val jacksonAnnotationsVersion : String by extra
-val lombokVersion : String by extra
+val spotBugsVersion = project.property("spotBugsVersion") as String
+val jacksonVersion = project.property("jacksonVersion") as String
+val jacksonAnnotationsVersion = project.property("jacksonAnnotationsVersion") as String
+val lombokVersion = project.property("lombokVersion") as String
 
 dependencies {
     api("com.github.spotbugs:spotbugs-annotations:$spotBugsVersion")

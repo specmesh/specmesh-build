@@ -19,11 +19,11 @@ plugins {
     id("com.github.davidmc24.gradle.plugin.avro") version "1.9.1"
 }
 
-val spotBugsVersion : String by extra
-val jacksonVersion : String by extra
-val lombokVersion : String by extra
-val confluentVersion : String by extra
-val protobufVersion : String by extra
+val spotBugsVersion = project.property("spotBugsVersion") as String
+val jacksonVersion = project.property("jacksonVersion") as String
+val lombokVersion = project.property("lombokVersion") as String
+val confluentVersion = project.property("confluentVersion") as String
+val protobufVersion = project.property("protobufVersion") as String
 
 
 dependencies {
