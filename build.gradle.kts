@@ -125,29 +125,13 @@ subprojects {
         withJavadocJar()
     }
 
-    extra.apply {
-        set("guavaVersion", "33.7.2-jre")
-        set("confluentVersion", "8.3.1")
-        set("jacksonVersion", "2.22.4")
-        set("jacksonAnnotationsVersion", "2.22")
-        set("protobufVersion", "3.25.9")
-        set("junitVersion", "6.1.3")
-        set("mockitoVersion", "5.24.0")
-        set("junitPioneerVersion", "2.3.0")
-        set("spotBugsVersion", "4.10.5")
-        set("hamcrestVersion", "1.3")
-        set("log4jVersion", "2.26.1")           // https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-core
-        set("testcontainersVersion", "2.0.5")
-        set("lombokVersion", "1.18.48")
-    }
-
-    val junitVersion: String by extra
-    val jacksonVersion: String by extra
-    val mockitoVersion: String by extra
-    val junitPioneerVersion: String by extra
-    val guavaVersion : String by extra
-    val hamcrestVersion : String by extra
-    val log4jVersion : String by extra
+    val junitVersion = project.property("junitVersion") as String
+    val jacksonVersion = project.property("jacksonVersion") as String
+    val mockitoVersion = project.property("mockitoVersion") as String
+    val junitPioneerVersion = project.property("junitPioneerVersion") as String
+    val guavaVersion = project.property("guavaVersion") as String
+    val hamcrestVersion = project.property("hamcrestVersion") as String
+    val log4jVersion = project.property("log4jVersion") as String
 
     buildscript {
         dependencies {

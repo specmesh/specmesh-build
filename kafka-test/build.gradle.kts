@@ -20,11 +20,11 @@ plugins {
     id("com.github.davidmc24.gradle.plugin.avro") version "1.9.1"
 }
 
-val testcontainersVersion : String by extra
-val lombokVersion : String by extra
-val junitVersion : String by extra
-val protobufVersion : String by extra
-val confluentVersion : String by extra
+val testcontainersVersion = project.property("testcontainersVersion") as String
+val lombokVersion = project.property("lombokVersion") as String
+val junitVersion = project.property("junitVersion") as String
+val protobufVersion = project.property("protobufVersion") as String
+val confluentVersion = project.property("confluentVersion") as String
 
 dependencies {
     api(project(":parser"))

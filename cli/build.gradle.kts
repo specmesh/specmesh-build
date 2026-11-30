@@ -22,12 +22,12 @@ plugins {
     id("com.bmuschko.docker-remote-api")
 }
 
-val spotBugsVersion : String by extra
-val jacksonVersion : String by extra
-val lombokVersion : String by extra
-val confluentVersion : String by extra
-val testcontainersVersion : String by extra
-val log4jVersion : String by extra
+val spotBugsVersion = project.property("spotBugsVersion") as String
+val jacksonVersion = project.property("jacksonVersion") as String
+val lombokVersion = project.property("lombokVersion") as String
+val confluentVersion = project.property("confluentVersion") as String
+val testcontainersVersion = project.property("testcontainersVersion") as String
+val log4jVersion = project.property("log4jVersion") as String
 
 
 dependencies {
