@@ -51,7 +51,7 @@ allprojects {
             add("implementation", "com.squareup.wire:wire-runtime:7.1.2") {
                 because("Fix Wire decoder length overflow vulnerabilities")
             }
-            add("implementation", "com.squareup.wire:wire-runtime-jvm:7.1.2") {
+            add("implementation", "com.squareup.wire:wire-runtime-jvm:7.2.2") {
                 because("Fix Wire decoder length overflow vulnerabilities")
             }
             add("implementation", "org.apache.httpcomponents.client5:httpclient5:5.6.5") {
