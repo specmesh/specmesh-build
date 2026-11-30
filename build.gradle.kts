@@ -63,6 +63,12 @@ allprojects {
             add("implementation", "org.apache.httpcomponents.core5:httpcore5-h2:5.5") {
                 because("Keep HttpCore modules aligned above the security fix")
             }
+            add("implementation", "com.google.guava:guava:33.7.2-jre") {
+                because("Fix CVE-2026-102554")
+            }
+            add("implementation", "org.json:json:20260719") {
+                because("Fix CVE-2026-59171")
+            }
             add("checkstyle", "commons-beanutils:commons-beanutils:1.11.0") {
                 because("Fix CVE-2025-48734 in the Checkstyle toolchain")
             }
