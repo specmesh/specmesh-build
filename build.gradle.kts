@@ -57,7 +57,7 @@ allprojects {
             add("implementation", "org.apache.httpcomponents.client5:httpclient5:5.6.5") {
                 because("Fix the connection leak on content-encoding errors")
             }
-            add("implementation", "org.apache.httpcomponents.core5:httpcore5:5.4.4") {
+            add("implementation", "org.apache.httpcomponents.core5:httpcore5:5.5") {
                 because("Fix CVE-2026-54399")
             }
             add("implementation", "org.apache.httpcomponents.core5:httpcore5-h2:5.5") {
@@ -78,7 +78,7 @@ allprojects {
             add("checkstyle", "org.apache.httpcomponents.client5:httpclient5:5.6.5") {
                 because("Fix the connection leak in the Checkstyle toolchain")
             }
-            add("checkstyle", "org.apache.httpcomponents.core5:httpcore5:5.4.4") {
+            add("checkstyle", "org.apache.httpcomponents.core5:httpcore5:5.5") {
                 because("Fix CVE-2026-54399 in the Checkstyle toolchain")
             }
             add("checkstyle", "org.apache.httpcomponents.core5:httpcore5-h2:5.5") {
