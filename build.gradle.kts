@@ -48,7 +48,7 @@ allprojects {
             add("implementation", "com.squareup.wire:wire-schema-jvm:7.2.2") {
                 because("Keep Wire schema and runtime above the decoder vulnerability fixes")
             }
-            add("implementation", "com.squareup.wire:wire-runtime:7.1.2") {
+            add("implementation", "com.squareup.wire:wire-runtime:7.2.2") {
                 because("Fix Wire decoder length overflow vulnerabilities")
             }
             add("implementation", "com.squareup.wire:wire-runtime-jvm:7.2.2") {
