@@ -45,7 +45,7 @@ allprojects {
             add("implementation", "at.yawk.lz4:lz4-java:1.12.1") {
                 because("Fix LZ4 decompression and native library extraction vulnerabilities")
             }
-            add("implementation", "com.squareup.wire:wire-schema-jvm:7.1.2") {
+            add("implementation", "com.squareup.wire:wire-schema-jvm:7.2.2") {
                 because("Keep Wire schema and runtime above the decoder vulnerability fixes")
             }
             add("implementation", "com.squareup.wire:wire-runtime:7.1.2") {
