@@ -30,6 +30,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.specmesh.kafka.provision.Status.STATE;
@@ -37,14 +38,17 @@ import io.specmesh.kafka.provision.TopicProvisioner;
 import io.specmesh.kafka.provision.TopicProvisioner.Topic;
 import io.specmesh.test.TestSpecLoader;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.apache.kafka.clients.admin.Admin;
+import org.apache.kafka.clients.admin.ConfigEntry;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.admin.TopicListing;
 import org.apache.kafka.common.acl.AccessControlEntry;
 import org.apache.kafka.common.acl.AclBinding;
+import org.apache.kafka.common.config.ConfigResource;
 import org.apache.kafka.common.config.TopicConfig;
 import org.apache.kafka.common.resource.ResourcePattern;
 import org.hamcrest.Matchers;
@@ -128,6 +132,17 @@ class TopicProvisionerUpdateFunctionalTest {
 
         // Then:
         assertThat(domainTopics(), is(Set.of(USER_SIGNED_UP, USER_INFO)));
+        // the new config is not yet present - it isn't mentioned in the original spec
+        assertThat(
+                liveTopicConfig(USER_SIGNED_UP).get(TopicConfig.MAX_COMPACTION_LAG_MS_CONFIG),
+                is(not("86400000")));
+        assertThat(
+                liveTopicConfigSource(USER_SIGNED_UP, TopicConfig.MAX_COMPACTION_LAG_MS_CONFIG),
+                is(ConfigEntry.ConfigSource.DEFAULT_CONFIG));
+        // whereas retention.ms IS already an explicit dynamic override, from the original spec
+        assertThat(
+                liveTopicConfigSource(USER_SIGNED_UP, TopicConfig.RETENTION_MS_CONFIG),
+                is(ConfigEntry.ConfigSource.DYNAMIC_TOPIC_CONFIG));
     }
 
     @Test
@@ -155,6 +170,35 @@ class TopicProvisionerUpdateFunctionalTest {
         assertThat(change.messages(), is(Matchers.containsString("partitions")));
         assertThat(change.config().get(TopicConfig.RETENTION_MS_CONFIG), is("999000"));
         assertThat(change.messages(), is(Matchers.containsString(TopicConfig.RETENTION_MS_CONFIG)));
+
+        // And: a config key that didn't exist anywhere in the original spec is picked up
+        // and applied to the already-existing topic too
+        assertThat(change.config().get(TopicConfig.MAX_COMPACTION_LAG_MS_CONFIG), is("86400000"));
+        assertThat(
+                change.messages(),
+                is(Matchers.containsString(TopicConfig.MAX_COMPACTION_LAG_MS_CONFIG)));
+
+        // And: the change is actually live on the broker, not just in the in-memory changeset
+        // (config propagation to the broker's live config cache is async/eventually-consistent,
+        // even though the admin call above blocks until the controller has acknowledged it)
+        assertThatEventually(
+                () -> liveTopicConfig(USER_SIGNED_UP).get(TopicConfig.MAX_COMPACTION_LAG_MS_CONFIG),
+                is("86400000"));
+        assertThatEventually(
+                () -> liveTopicConfig(USER_SIGNED_UP).get(TopicConfig.RETENTION_MS_CONFIG),
+                is("999000"));
+
+        // And: the config that already had a dynamic override (retention.ms) is updated in
+        // place - still reported as a dynamic override, just with the new value
+        assertThat(
+                liveTopicConfigSource(USER_SIGNED_UP, TopicConfig.RETENTION_MS_CONFIG),
+                is(ConfigEntry.ConfigSource.DYNAMIC_TOPIC_CONFIG));
+
+        // And: the config with no prior override (max.compaction.lag.ms) becomes a new dynamic
+        // override
+        assertThat(
+                liveTopicConfigSource(USER_SIGNED_UP, TopicConfig.MAX_COMPACTION_LAG_MS_CONFIG),
+                is(ConfigEntry.ConfigSource.DYNAMIC_TOPIC_CONFIG));
     }
 
     @Test
@@ -202,6 +246,42 @@ class TopicProvisionerUpdateFunctionalTest {
                     .collect(Collectors.toUnmodifiableSet());
         } catch (Exception e) {
             throw new AssertionError("Failed to list domain topics", e);
+        }
+    }
+
+    private Map<String, String> liveTopicConfig(final String topicName) {
+        try {
+            final var resource = new ConfigResource(ConfigResource.Type.TOPIC, topicName);
+            return admin
+                    .describeConfigs(Set.of(resource))
+                    .all()
+                    .get(20, TimeUnit.SECONDS)
+                    .get(resource)
+                    .entries()
+                    .stream()
+                    .collect(Collectors.toMap(ConfigEntry::name, ConfigEntry::value));
+        } catch (Exception e) {
+            throw new AssertionError("Failed to describe topic config for " + topicName, e);
+        }
+    }
+
+    private ConfigEntry.ConfigSource liveTopicConfigSource(
+            final String topicName, final String configKey) {
+        try {
+            final var resource = new ConfigResource(ConfigResource.Type.TOPIC, topicName);
+            return admin
+                    .describeConfigs(Set.of(resource))
+                    .all()
+                    .get(20, TimeUnit.SECONDS)
+                    .get(resource)
+                    .entries()
+                    .stream()
+                    .filter(entry -> entry.name().equals(configKey))
+                    .findFirst()
+                    .orElseThrow()
+                    .source();
+        } catch (Exception e) {
+            throw new AssertionError("Failed to describe topic config source for " + topicName, e);
         }
     }
 
