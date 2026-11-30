@@ -19,7 +19,7 @@ plugins {
     `maven-publish`
     signing
     id("com.github.spotbugs") version "6.5.13"
-    id("com.diffplug.spotless") version "8.10.4"
+    id("com.diffplug.spotless") version "8.12.0"
     id("pl.allegro.tech.build.axion-release") version "1.21.4"
     id("io.github.gradle-nexus.publish-plugin") version "2.0.0"
     id("com.bmuschko.docker-remote-api") version "10.0.0" apply false
@@ -45,7 +45,7 @@ allprojects {
             add("implementation", "at.yawk.lz4:lz4-java:1.12.1") {
                 because("Fix LZ4 decompression and native library extraction vulnerabilities")
             }
-            add("implementation", "com.squareup.wire:wire-schema-jvm:7.1.2") {
+            add("implementation", "com.squareup.wire:wire-schema-jvm:7.2.2") {
                 because("Keep Wire schema and runtime above the decoder vulnerability fixes")
             }
             add("implementation", "com.squareup.wire:wire-runtime:7.1.2") {
@@ -82,7 +82,7 @@ allprojects {
     }
 
     pluginManager.withPlugin("java-library") {
-        dependencies.constraints.add("api", "com.fasterxml.jackson.core:jackson-core:2.22.4") {
+        dependencies.constraints.add("api", "com.fasterxml.jackson.core:jackson-core:2.23.0") {
             because("Keep consumer compile classpaths above the Jackson security fixes")
         }
         dependencies.constraints.add("api", "com.fasterxml.jackson.core:jackson-databind:2.23.0") {
@@ -135,7 +135,7 @@ subprojects {
 
     buildscript {
         dependencies {
-            add("classpath", "com.fasterxml.jackson.core:jackson-core:2.22.4") {
+            add("classpath", "com.fasterxml.jackson.core:jackson-core:2.23.0") {
                 because("Fix Jackson vulnerabilities in the Avro Gradle plugin")
             }
 
