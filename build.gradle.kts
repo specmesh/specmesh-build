@@ -84,6 +84,9 @@ allprojects {
             add("checkstyle", "org.apache.httpcomponents.core5:httpcore5-h2:5.5") {
                 because("Keep Checkstyle's HttpCore modules above the security fix")
             }
+            add("checkstyle", "com.google.guava:guava:33.7.2-jre") {
+                because("Fix CVE-2026-102554 in the Checkstyle toolchain")
+            }
         }
     }
 
