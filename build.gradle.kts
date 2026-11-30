@@ -126,7 +126,7 @@ subprojects {
     }
 
     extra.apply {
-        set("guavaVersion", "33.7.2-jre")
+        set("guavaVersion", "33.8.0-jre")
         set("confluentVersion", "8.3.1")
         set("jacksonVersion", "2.22.4")
         set("jacksonAnnotationsVersion", "2.22")
