@@ -80,17 +80,28 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push Docker images
         if: startsWith(github.ref, 'refs/tags/')
-        # The com.bmuschko:gradle-docker-plugin push task (pushAppImage) has been
-        # consistently failing against ghcr.io with "Could not push image: NotFound:
-        # content digest ... not found" for a specific (large, base-image) layer -
-        # reproduced identically across multiple independent runs and machines, so
-        # this is not transient flakiness in that specific client. Build the image
-        # with Gradle as before, but push it with the plain Docker CLI instead, with
-        # retries in case of genuine transient registry errors.
+        # Root cause of the "NotFound: content digest ... not found" push failures:
+        # the base image (eclipse-temurin:17-jre-focal) is a multi-platform manifest
+        # list. Without an explicit --platform, the build can end up tagged as (or
+        # retain a reference to) that multi-platform index while only the amd64
+        # content is actually built/available locally, so pushing it tries to push
+        # platforms we never built - confirmed by the registry's own diagnostic:
+        # "You're trying to push a manifest list/index which references multiple
+        # platform specific manifests, but not all of them are available locally".
+        # Build and push a true single-platform (linux/amd64) image with the plain
+        # Docker CLI instead of the com.bmuschko:gradle-docker-plugin tasks, which
+        # don't reliably handle this (see also bmuschko/gradle-docker-plugin#1241).
+        # Keep a retry loop for genuine transient registry errors.
         run: |
-          ./gradlew :cli:buildAppImage
+          ./gradlew :cli:prepareDocker
           version=$(./gradlew -q cV | sed -n 's/^Project version: //p')
           image="ghcr.io/specmesh/specmesh-build-cli"
+          docker build --platform linux/amd64 \
+            --build-arg APP_NAME=cli \
+            --build-arg APP_VERSION="${version}" \
+            -t "${image}:${version}" \
+            -t "${image}:latest" \
+            cli/build/docker
           attempt=1
           max_attempts=5
           until docker push "${image}:${version}" && docker push "${image}:latest"; do
