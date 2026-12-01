@@ -56,6 +56,12 @@ jobs:
           path: '**/build/test-results/**/*.xml'
           retention-days: 5
       - name: Publish
+        # Maven Central / GitHub Packages reject republishing an existing version (409 Conflict).
+        # If this step has already succeeded for this version, do NOT re-run the whole job
+        # (e.g. via "Re-run failed jobs") as that will re-attempt this step and fail here.
+        # Instead, recover a later step (e.g. Docker push) manually via:
+        #   gh workflow run build.yml --ref <tag> -f publish_artifacts=false
+        # which re-runs the build against the same tagged commit/version but skips this step.
         if: github.event_name == 'push' || github.event.inputs.publish_artifacts == 'true'
         env:
           ORG_GRADLE_PROJECT_signingKey: ${{ secrets.ORG_GRADLE_PROJECT_SIGNINGKEY }}
@@ -74,7 +80,29 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push Docker images
         if: startsWith(github.ref, 'refs/tags/')
-        run: ./gradlew pushAppImage
+        # The com.bmuschko:gradle-docker-plugin push task (pushAppImage) has been
+        # consistently failing against ghcr.io with "Could not push image: NotFound:
+        # content digest ... not found" for a specific (large, base-image) layer -
+        # reproduced identically across multiple independent runs and machines, so
+        # this is not transient flakiness in that specific client. Build the image
+        # with Gradle as before, but push it with the plain Docker CLI instead, with
+        # retries in case of genuine transient registry errors.
+        run: |
+          ./gradlew :cli:buildAppImage
+          version=$(./gradlew -q cV | sed -n 's/^Project version: //p')
+          image="ghcr.io/specmesh/specmesh-build-cli"
+          attempt=1
+          max_attempts=5
+          until docker push "${image}:${version}" && docker push "${image}:latest"; do
+            if [ "$attempt" -ge "$max_attempts" ]; then
+              echo "docker push failed after $attempt attempts"
+              exit 1
+            fi
+            wait=$((attempt * 15))
+            echo "docker push failed (attempt $attempt/$max_attempts). Retrying in ${wait}s..."
+            sleep "$wait"
+            attempt=$((attempt + 1))
+          done
   build-windows:
     runs-on: windows-latest
     steps:
