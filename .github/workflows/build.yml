@@ -22,13 +22,7 @@ jobs:
   build-linux:
     permissions:
       packages: write
-    # Pinned below ubuntu-latest (now Ubuntu 26.04 / Docker 29.x) because that
-    # runner's default containerd image store breaks pushing a single-platform
-    # image built from a multi-platform base (eclipse-temurin:17-jre-focal):
-    # https://github.com/docker/cli/issues/4959
-    # https://github.com/actions/runner-images/issues/15330
-    # Revert to ubuntu-latest once those are resolved.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: gradle/actions/wrapper-validation@v6
