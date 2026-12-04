@@ -66,7 +66,7 @@ allprojects {
             add("implementation", "com.google.guava:guava:33.7.2-jre") {
                 because("Fix CVE-2026-102554")
             }
-            add("implementation", "org.json:json:20260719") {
+            add("implementation", "org.json:json:20260814") {
                 because("Fix CVE-2026-59171")
             }
             add("checkstyle", "commons-beanutils:commons-beanutils:1.11.0") {
