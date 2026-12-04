@@ -18,7 +18,7 @@ plugins {
     java
     `maven-publish`
     signing
-    id("com.github.spotbugs") version "6.5.13"
+    id("com.github.spotbugs") version "6.5.15"
     id("com.diffplug.spotless") version "8.12.0"
     id("pl.allegro.tech.build.axion-release") version "1.21.5"
     id("io.github.gradle-nexus.publish-plugin") version "2.0.0"
